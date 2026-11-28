@@ -28,7 +28,7 @@ The same tool gates ciuculescu.com's CI (`ciuc123.github.io`, `.github/workflows
 
 ## Watch free-tier usage
 
-`.github/workflows/usage-guard.yml` runs `python -m infra usage check` (infra-template, README "Usage guard") every 3 hours over the sites in `clients/` that have a `usage` block (today `job-radar.json`). It compares each free quota with a baseline that ends at 90% of the limit, emails a morning summary and, at 20% over, a root-cause report, and sets `USAGE_VERCEL`, `USAGE_NEON` and `USAGE_ACTIONS` on the site's repo so its workflows and deploy scripts slow down. Report-only until the variable `USAGE_APPLY` is `true`. It only reads usage APIs: it never deploys, never wakes a database and never pauses production. The log shows levels only; numbers go by email.
+`.github/workflows/usage-guard.yml` runs `python -m infra usage check` (infra-template, README "Usage guard") every hour (every 3 hours until 2026-11-28) over the sites in `clients/` that have a `usage` block (today `job-radar.json`). It compares each free quota with a baseline that ends at 90% of the limit, emails a morning summary and, at 20% over, a root-cause report, and sets `USAGE_VERCEL`, `USAGE_NEON` and `USAGE_ACTIONS` on the site's repo so its workflows and deploy scripts slow down. Report-only until the variable `USAGE_APPLY` is `true`. It only reads usage APIs: it never deploys, never wakes a database and never pauses production. The log shows levels only; numbers go by email.
 
 Switching it on, once the guard is on an `infra-template` branch (`feat/usage-guard` first, `main` after the merge):
 
