@@ -1,6 +1,6 @@
 name: New client site
 description: Provision a client site from a template (GitHub repo, Neon database, Vercel project, DNS)
-title: "New client: <name>"
+title: "New client site: <repo name>"
 labels: [new-client]
 body:
   - type: markdown
@@ -10,8 +10,8 @@ body:
   - type: input
     id: name
     attributes:
-      label: Client name
-      description: Lowercase letters, digits and hyphens. Becomes the repo, Vercel project and Neon project name.
+      label: Repo name
+      description: The new GitHub repo's name (ciuc123/<repo name>), also used for the Vercel and Neon projects. Lowercase letters, digits and hyphens, at most 40.
       placeholder: acme-shop
     validations:
       required: true
@@ -26,7 +26,7 @@ body:
     id: site_name
     attributes:
       label: Site name
-      description: Shown on the site and in emails. Defaults to the client name.
+      description: Shown on the site and in emails. Defaults to the repo name.
   - type: dropdown
     id: template
     attributes:

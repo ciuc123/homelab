@@ -50,7 +50,7 @@ def parse(body: str) -> tuple[dict, bool]:
     toggles = s.get("Site options (site.config toggles)", "")
     options = s.get("Run options", "")
     spec = {
-        "name": normalize_name(s.get("Client name", "")),
+        "name": normalize_name(s.get("Repo name") or s.get("Client name", "")),  # "Client name" until 2026-12-14
         "domain": s.get("Domain", "").lower(),
         "site_name": s.get("Site name", ""),
         "template": s.get("Frontend template", "") or "ciuc123/frontend-base",
@@ -68,11 +68,11 @@ def main() -> int:
     body = sys.stdin.read()
     spec, dry_run = parse(body)
     if not spec.get("name") or not spec.get("domain"):
-        print("The issue needs a client name and a domain.", file=sys.stderr)
+        print("The issue needs a repo name and a domain.", file=sys.stderr)
         return 1
     if not NAME_RE.match(spec["name"]):
         print(
-            f"Client name {spec['name']!r} is not valid: use lowercase letters, digits and hyphens, at most 40"
+            f"Repo name {spec['name']!r} is not valid: use lowercase letters, digits and hyphens, at most 40"
             " characters (for example acme-shop). Nothing was created. Open a new issue with a valid name.",
             file=sys.stderr,
         )

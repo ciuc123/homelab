@@ -9,7 +9,7 @@ from unittest import mock
 
 from scripts.issue_to_spec import main, normalize_name, parse, sections
 
-BODY = """### Client name
+BODY = """### Repo name
 
 acme-shop
 
@@ -66,7 +66,7 @@ class ParseTest(unittest.TestCase):
         self.assertTrue(spec["admin_enabled"] and spec["accounts_enabled"])
 
     def test_windows_line_endings_and_garbage_do_not_crash(self):
-        self.assertEqual(sections(BODY.replace("\n", "\r\n"))["Client name"], "acme-shop")
+        self.assertEqual(sections(BODY.replace("\n", "\r\n"))["Repo name"], "acme-shop")
         self.assertEqual(parse("")[0], {"admin_enabled": True, "accounts_enabled": True, "template": "ciuc123/frontend-base", "proxy_after_verify": False, "dev_enabled": False})
 
     def test_shell_metacharacters_stay_data(self):
@@ -74,7 +74,10 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(spec["name"], "$(rm--rf-/);-`id`")  # only spacing changes; main() rejects it, nothing runs it
 
     def test_name_case_and_spaces_are_normalized(self):
-        self.assertEqual(parse("### Client name\n\n  Ciuc \n")[0]["name"], "ciuc")
+        self.assertEqual(parse("### Repo name\n\n  Ciuc \n")[0]["name"], "ciuc")
+
+    def test_issues_opened_with_the_old_client_name_label_still_parse(self):
+        self.assertEqual(parse("### Client name\n\nacme-shop\n")[0]["name"], "acme-shop")
         self.assertEqual(normalize_name("Video Machine"), "video-machine")
         self.assertEqual(normalize_name("acme_shop"), "acme-shop")
 
