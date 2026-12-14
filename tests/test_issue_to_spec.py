@@ -1,6 +1,13 @@
 import unittest
 
-from scripts.issue_to_spec import parse, sections
+import io
+import os
+import sys
+import tempfile
+from contextlib import redirect_stderr
+from unittest import mock
+
+from scripts.issue_to_spec import main, normalize_name, parse, sections
 
 BODY = """### Client name
 
@@ -64,7 +71,40 @@ class ParseTest(unittest.TestCase):
 
     def test_shell_metacharacters_stay_data(self):
         spec, _ = parse("### Client name\n\n$(rm -rf /); `id`\n\n### Domain\n\na.example.com\n")
-        self.assertEqual(spec["name"], "$(rm -rf /); `id`")  # infra-template's validation rejects it, nothing runs it
+        self.assertEqual(spec["name"], "$(rm--rf-/);-`id`")  # only spacing changes; main() rejects it, nothing runs it
+
+    def test_name_case_and_spaces_are_normalized(self):
+        self.assertEqual(parse("### Client name\n\n  Ciuc \n")[0]["name"], "ciuc")
+        self.assertEqual(normalize_name("Video Machine"), "video-machine")
+        self.assertEqual(normalize_name("acme_shop"), "acme-shop")
+
+
+class MainTest(unittest.TestCase):
+    def run_main(self, body):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "spec.json")
+            err = io.StringIO()
+            with mock.patch.object(sys, "stdin", io.StringIO(body)), mock.patch.object(sys, "argv", ["x", out]):
+                with redirect_stderr(err):
+                    code = main()
+            return code, err.getvalue(), os.path.exists(out)
+
+    def test_capitalized_name_from_issue_41_now_passes(self):
+        code, _, written = self.run_main(BODY.replace("acme-shop", "Ciuc"))
+        self.assertEqual(code, 0)
+        self.assertTrue(written)
+
+    def test_invalid_name_fails_early_with_a_clear_message(self):
+        code, err, written = self.run_main(BODY.replace("acme-shop", "Ciuc's shop!"))
+        self.assertEqual(code, 1)
+        self.assertIn("lowercase letters, digits and hyphens", err)
+        self.assertFalse(written)
+
+    def test_shell_metacharacters_in_name_fail(self):
+        self.assertEqual(self.run_main(BODY.replace("acme-shop", "$(rm -rf /); `id`"))[0], 1)
+
+    def test_name_longer_than_40_fails(self):
+        self.assertEqual(self.run_main(BODY.replace("acme-shop", "a" * 41))[0], 1)
 
 
 if __name__ == "__main__":

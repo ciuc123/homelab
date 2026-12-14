@@ -55,7 +55,8 @@ jobs:
             printf '%s' "$DISPATCH_SPEC" > spec.json
             echo "mode=$([ "$DISPATCH_DRY_RUN" = "true" ] && echo dry-run || echo real-run)" >> "$GITHUB_OUTPUT"
           else
-            printf '%s' "$ISSUE_BODY" | python scripts/issue_to_spec.py spec.json > mode.txt
+            # A bad field fails here with a message; provision.log carries it to the issue comment.
+            printf '%s' "$ISSUE_BODY" | python scripts/issue_to_spec.py spec.json > mode.txt 2> provision.log
             echo "mode=$(cat mode.txt)" >> "$GITHUB_OUTPUT"
           fi
 

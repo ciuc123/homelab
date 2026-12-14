@@ -7,9 +7,17 @@ from an issue), so it is only parsed here, never executed or interpolated into a
 from __future__ import annotations
 
 import json
+import re
 import sys
 
 NO_RESPONSE = "_No response_"
+# The rule infra-template's spec.validate() applies to the name (repo, Vercel and Neon project names).
+NAME_RE = re.compile(r"^[a-z0-9-]{1,40}$")
+
+
+def normalize_name(raw: str) -> str:
+    """'Video Machine ' -> 'video-machine'. Case and spacing only; anything else is left for validation to reject."""
+    return re.sub(r"[\s_]+", "-", raw.strip()).lower()
 
 
 def sections(body: str) -> dict[str, str]:
@@ -42,7 +50,7 @@ def parse(body: str) -> tuple[dict, bool]:
     toggles = s.get("Site options (site.config toggles)", "")
     options = s.get("Run options", "")
     spec = {
-        "name": s.get("Client name", ""),
+        "name": normalize_name(s.get("Client name", "")),
         "domain": s.get("Domain", "").lower(),
         "site_name": s.get("Site name", ""),
         "template": s.get("Frontend template", "") or "ciuc123/frontend-base",
@@ -61,6 +69,13 @@ def main() -> int:
     spec, dry_run = parse(body)
     if not spec.get("name") or not spec.get("domain"):
         print("The issue needs a client name and a domain.", file=sys.stderr)
+        return 1
+    if not NAME_RE.match(spec["name"]):
+        print(
+            f"Client name {spec['name']!r} is not valid: use lowercase letters, digits and hyphens, at most 40"
+            " characters (for example acme-shop). Nothing was created. Open a new issue with a valid name.",
+            file=sys.stderr,
+        )
         return 1
     json.dump(spec, open(sys.argv[1], "w"), indent=2)
     print("dry-run" if dry_run else "real-run")
