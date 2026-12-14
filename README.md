@@ -6,7 +6,7 @@ New here? The step-by-step is in `infra-template/docs/QUICKSTART.md` (private re
 
 ## Start a client
 
-1. Open an issue with the **New client site** form (client name, subdomain, template, toggles, owner email). Tick **Dry run** first: the workflow comments the plan and creates nothing.
+1. Open an issue with the **New client site** form (repo name, subdomain, template, toggles, owner email). Tick **Dry run** first: the workflow comments the plan and creates nothing.
 2. Open it again without Dry run. The workflow (`.github/workflows/provision-client.yml`) runs `python -m infra provision`: GitHub repo from the template, Neon database, Vercel project and env vars, Cloudflare DNS (DNS-only until Vercel verifies it), migrations, first deploy. It comments the log on the issue and commits `clients/<name>.json`.
 3. Do the Clerk checklist printed at the end (Clerk application creation is manual).
 
